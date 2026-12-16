@@ -120,13 +120,14 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Commit the report to the report branch
+        id: commit-report
         if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && (steps.wait-for-omrs-instance.outcome == 'success')
         run: |
           chmod +x commit-report.sh
           ./commit-report.sh
 
       - name: Push changes
-        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && (steps.wait-for-omrs-instance.outcome == 'success')
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && (steps.wait-for-omrs-instance.outcome == 'success') && (steps.commit-report.outcome == 'success')
         run: git push origin HEAD:report -f
 
       - name: Upload test results
